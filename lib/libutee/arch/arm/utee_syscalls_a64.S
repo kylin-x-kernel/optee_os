@@ -31,7 +31,7 @@
 	ldp	x29, x30, [sp], #80
 	.endif
 #endif
-        mov     x8, #(\scn)
+        mov     x8, #((\scn) + 500)
         svc #0
         ret
         END_FUNC \name
