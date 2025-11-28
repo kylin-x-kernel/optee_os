@@ -85,79 +85,79 @@ static size_t _tls_size;
  */
 void __utee_tcb_init(void)
 {
-	struct dl_phdr_info *dlpi = NULL;
-	const Elf_Phdr *phdr = NULL;
-	size_t total_size = 0;
-	size_t size = 0;
-	size_t i = 0;
-	size_t j = 0;
+// 	struct dl_phdr_info *dlpi = NULL;
+// 	const Elf_Phdr *phdr = NULL;
+// 	size_t total_size = 0;
+// 	size_t size = 0;
+// 	size_t i = 0;
+// 	size_t j = 0;
 
-	/* Compute the size needed for all the TLS blocks */
-	for (i = 0; i < __elf_phdr_info.count; i++) {
-		dlpi = __elf_phdr_info.dlpi + i;
-		for (j = 0; j < dlpi->dlpi_phnum; j++) {
-			phdr = dlpi->dlpi_phdr + j;
-			if (phdr->p_type == PT_TLS) {
-				total_size += phdr->p_memsz;
-				break;
-			}
-		}
-	}
+// 	/* Compute the size needed for all the TLS blocks */
+// 	for (i = 0; i < __elf_phdr_info.count; i++) {
+// 		dlpi = __elf_phdr_info.dlpi + i;
+// 		for (j = 0; j < dlpi->dlpi_phnum; j++) {
+// 			phdr = dlpi->dlpi_phdr + j;
+// 			if (phdr->p_type == PT_TLS) {
+// 				total_size += phdr->p_memsz;
+// 				break;
+// 			}
+// 		}
+// 	}
 
-	/* ELF modules currently cannot be unmapped */
-	assert(total_size >= _tls_size);
+// 	/* ELF modules currently cannot be unmapped */
+// 	assert(total_size >= _tls_size);
 
-	if (total_size == _tls_size)
-		return;
+// 	if (total_size == _tls_size)
+// 		return;
 
-	/* (Re-)allocate the TCB */
-	_tcb = malloc_flags(MAF_ZERO_INIT, _tcb, 1, TCB_SIZE(total_size));
-	if (!_tcb) {
-		EMSG("TCB allocation failed (%zu bytes)", TCB_SIZE(total_size));
-		abort();
-	}
+// 	/* (Re-)allocate the TCB */
+// 	_tcb = malloc_flags(MAF_ZERO_INIT, _tcb, 1, TCB_SIZE(total_size));
+// 	if (!_tcb) {
+// 		EMSG("TCB allocation failed (%zu bytes)", TCB_SIZE(total_size));
+// 		abort();
+// 	}
 
-	/* (Re-)allocate the DTV. + 1 since dtv[0] holds the size */
-	size = DTV_SIZE((__elf_phdr_info.count + 1) * sizeof(union dtv));
-	_tcb->dtv = malloc_flags(MAF_ZERO_INIT, _tcb->dtv, 1, size);
-	if (!_tcb->dtv) {
-		EMSG("DTV allocation failed (%zu bytes)", size);
-		abort();
-	}
+// 	/* (Re-)allocate the DTV. + 1 since dtv[0] holds the size */
+// 	size = DTV_SIZE((__elf_phdr_info.count + 1) * sizeof(union dtv));
+// 	_tcb->dtv = malloc_flags(MAF_ZERO_INIT, _tcb->dtv, 1, size);
+// 	if (!_tcb->dtv) {
+// 		EMSG("DTV allocation failed (%zu bytes)", size);
+// 		abort();
+// 	}
 
-	/* Copy TLS data to the TCB */
-	size = 0;
-	for (i = 0; i < __elf_phdr_info.count; i++) {
-		dlpi = __elf_phdr_info.dlpi + i;
-		for (j = 0; j < dlpi->dlpi_phnum; j++) {
-			phdr = dlpi->dlpi_phdr + j;
-			if (phdr->p_type != PT_TLS)
-				continue;
-			if (size + phdr->p_memsz <= _tls_size) {
-				/* Already copied */
-				break;
-			}
-			_tcb->dtv[i + 1].tls = _tcb->tls + size;
-			/* Copy .tdata */
-			memcpy(_tcb->tls + size,
-			       (void *)(dlpi->dlpi_addr + phdr->p_vaddr),
-			       phdr->p_filesz);
-			/* Initialize .tbss */
-			memset(_tcb->tls + size + phdr->p_filesz, 0,
-			       phdr->p_memsz - phdr->p_filesz);
-			size += phdr->p_memsz;
-		}
-	}
-	_tcb->dtv[0].size = i;
+// 	/* Copy TLS data to the TCB */
+// 	size = 0;
+// 	for (i = 0; i < __elf_phdr_info.count; i++) {
+// 		dlpi = __elf_phdr_info.dlpi + i;
+// 		for (j = 0; j < dlpi->dlpi_phnum; j++) {
+// 			phdr = dlpi->dlpi_phdr + j;
+// 			if (phdr->p_type != PT_TLS)
+// 				continue;
+// 			if (size + phdr->p_memsz <= _tls_size) {
+// 				/* Already copied */
+// 				break;
+// 			}
+// 			_tcb->dtv[i + 1].tls = _tcb->tls + size;
+// 			/* Copy .tdata */
+// 			memcpy(_tcb->tls + size,
+// 			       (void *)(dlpi->dlpi_addr + phdr->p_vaddr),
+// 			       phdr->p_filesz);
+// 			/* Initialize .tbss */
+// 			memset(_tcb->tls + size + phdr->p_filesz, 0,
+// 			       phdr->p_memsz - phdr->p_filesz);
+// 			size += phdr->p_memsz;
+// 		}
+// 	}
+// 	_tcb->dtv[0].size = i;
 
-	_tls_size = total_size;
-#ifdef ARM64
-	/*
-	 * Aarch64 ABI requirement: the thread pointer shall point to the
-	 * thread's TCB. ARMv7 and Aarch32 access the TCB via _tls_get_addr().
-	 */
-	write_tpidr_el0((vaddr_t)_tcb);
-#endif
+// 	_tls_size = total_size;
+// #ifdef ARM64
+// 	/*
+// 	 * Aarch64 ABI requirement: the thread pointer shall point to the
+// 	 * thread's TCB. ARMv7 and Aarch32 access the TCB via _tls_get_addr().
+// 	 */
+// 	write_tpidr_el0((vaddr_t)_tcb);
+// #endif
 }
 
 struct tls_index {
@@ -175,33 +175,34 @@ void *__tls_get_addr(struct tls_index *ti)
 int dl_iterate_phdr(int (*callback)(struct dl_phdr_info *, size_t, void *),
 		    void *data)
 {
-	struct dl_phdr_info *dlpi = NULL;
-	size_t id = 0;
-	size_t i = 0;
-	int st = 0;
+	// struct dl_phdr_info *dlpi = NULL;
+	// size_t id = 0;
+	// size_t i = 0;
+	// int st = 0;
 
-	/*
-	 * dlpi_tls_data is thread-specific so if we were to support
-	 * multi-threading, we would need one copy of struct dl_phdr_info per
-	 * thread. Could be a pre-allocated area, or could be allocated on the
-	 * heap. Doing the latter here so that it would at least work if/when we
-	 * add thread support. Further optimization can always come later.
-	 */
-	dlpi = calloc(1, sizeof(*dlpi));
-	if (!dlpi) {
-		EMSG("dl_phdr_info allocation failed");
-		abort();
-	}
+	// /*
+	//  * dlpi_tls_data is thread-specific so if we were to support
+	//  * multi-threading, we would need one copy of struct dl_phdr_info per
+	//  * thread. Could be a pre-allocated area, or could be allocated on the
+	//  * heap. Doing the latter here so that it would at least work if/when we
+	//  * add thread support. Further optimization can always come later.
+	//  */
+	// dlpi = calloc(1, sizeof(*dlpi));
+	// if (!dlpi) {
+	// 	EMSG("dl_phdr_info allocation failed");
+	// 	abort();
+	// }
 
-	for (i = 0; i < __elf_phdr_info.count; i++) {
-		memcpy(dlpi, __elf_phdr_info.dlpi + i, sizeof(*dlpi));
-		dlpi->dlpi_tls_data = NULL;
-		id = dlpi->dlpi_tls_modid;
-		if (id)
-			dlpi->dlpi_tls_data = _tcb->dtv[id].tls;
-		st = callback(dlpi, sizeof(*dlpi), data);
-	}
+	// for (i = 0; i < __elf_phdr_info.count; i++) {
+	// 	memcpy(dlpi, __elf_phdr_info.dlpi + i, sizeof(*dlpi));
+	// 	dlpi->dlpi_tls_data = NULL;
+	// 	id = dlpi->dlpi_tls_modid;
+	// 	if (id)
+	// 		dlpi->dlpi_tls_data = _tcb->dtv[id].tls;
+	// 	st = callback(dlpi, sizeof(*dlpi), data);
+	// }
 
-	free(dlpi);
-	return st;
+	// free(dlpi);
+	// return st;
+	return -1;
 }
