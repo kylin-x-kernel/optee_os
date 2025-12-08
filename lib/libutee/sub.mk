@@ -22,3 +22,4 @@ srcs-y += user_ta_entry_compat.c
 endif #ifneq ($(sm),ldelf)
 
 subdirs-y += arch/$(ARCH)
+subdirs-y += libutils

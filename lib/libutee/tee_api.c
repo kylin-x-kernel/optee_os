@@ -282,9 +282,10 @@ static TEE_Result check_mem_access_rights_params(uint32_t flags, void *buf,
 
 static bool buf_overlaps_no_share_heap(void *buf, size_t size)
 {
-	struct malloc_ctx *ctx = __ta_no_share_malloc_ctx;
+	// struct malloc_ctx *ctx = __ta_no_share_malloc_ctx;
 
-	return ctx && raw_malloc_buffer_overlaps_heap(ctx, buf, size);
+	// return ctx && raw_malloc_buffer_overlaps_heap(ctx, buf, size);
+	return false;
 }
 
 static void check_invoke_param(uint32_t pt, TEE_Param params[TEE_NUM_PARAMS])
@@ -561,33 +562,32 @@ bool TEE_MaskCancellation(void)
 TEE_Result TEE_CheckMemoryAccessRights(uint32_t accessFlags, void *buffer,
 				       size_t size)
 {
-	uint32_t flags = accessFlags;
+	// uint32_t flags = accessFlags;
 
-	if (!size)
-		return TEE_SUCCESS;
+	// if (!size)
+	// 	return TEE_SUCCESS;
 
-	/*
-	 * Check access rights against memory mapping. If this check is
-	 * OK the size can't cause an overflow when added with buffer.
-	 */
-	if (_utee_check_access_rights(accessFlags, buffer, size))
-		return TEE_ERROR_ACCESS_DENIED;
+	// /*
+	//  * Check access rights against memory mapping. If this check is
+	//  * OK the size can't cause an overflow when added with buffer.
+	//  */
+	// if (_utee_check_access_rights(accessFlags, buffer, size))
+	// 	return TEE_ERROR_ACCESS_DENIED;
 
-	/*
-	 * Check access rights against input parameters.
-	 *
-	 * Clear eventual extension flags like TEE_MEMORY_ACCESS_NONSECURE
-	 * and TEE_MEMORY_ACCESS_SECURE.
-	 */
-	flags &= TEE_MEMORY_ACCESS_READ | TEE_MEMORY_ACCESS_WRITE |
-		 TEE_MEMORY_ACCESS_ANY_OWNER;
-	if (check_mem_access_rights_params(flags, buffer, size))
-		return TEE_ERROR_ACCESS_DENIED;
+	// /*
+	//  * Check access rights against input parameters.
+	//  *
+	//  * Clear eventual extension flags like TEE_MEMORY_ACCESS_NONSECURE
+	//  * and TEE_MEMORY_ACCESS_SECURE.
+	//  */
+	// flags &= TEE_MEMORY_ACCESS_READ | TEE_MEMORY_ACCESS_WRITE |
+	// 	 TEE_MEMORY_ACCESS_ANY_OWNER;
+	// if (check_mem_access_rights_params(flags, buffer, size))
+	// 	return TEE_ERROR_ACCESS_DENIED;
 
-	if (malloc_buffer_overlaps_heap(buffer, size) &&
-	    !malloc_buffer_is_within_alloced(buffer, size))
-		return TEE_ERROR_ACCESS_DENIED;
-
+	// if (malloc_buffer_overlaps_heap(buffer, size) &&
+	//     !malloc_buffer_is_within_alloced(buffer, size))
+	// 	return TEE_ERROR_ACCESS_DENIED;
 	return TEE_SUCCESS;
 }
 
@@ -619,7 +619,8 @@ void __GP11_TEE_MemMove(void *dest, const void *src, uint32_t size)
 
 int32_t TEE_MemCompare(const void *buffer1, const void *buffer2, size_t size)
 {
-	return consttime_memcmp(buffer1, buffer2, size);
+	// return consttime_memcmp(buffer1, buffer2, size);
+	return -1;
 }
 
 int32_t __GP11_TEE_MemCompare(const void *buffer1, const void *buffer2,
@@ -703,40 +704,40 @@ void TEE_GetREETime(TEE_Time *time)
 
 void *TEE_Malloc(size_t len, uint32_t hint)
 {
-	switch (hint) {
-	case TEE_MALLOC_FILL_ZERO:
-		if (!len)
-			return TEE_NULL_SIZED_VA;
-		return calloc(1, len);
+	// switch (hint) {
+	// case TEE_MALLOC_FILL_ZERO:
+	// 	if (!len)
+	// 		return TEE_NULL_SIZED_VA;
+	// 	return calloc(1, len);
 
-	case TEE_MALLOC_NO_FILL:
-		TEE_Panic(0);
-		break;
+	// case TEE_MALLOC_NO_FILL:
+	// 	TEE_Panic(0);
+	// 	break;
 
-	case TEE_MALLOC_NO_SHARE:
-		if (!len)
-			return TEE_NULL_SIZED_NO_SHARE_VA;
-		if (!__ta_no_share_malloc_ctx)
-			return NULL;
-		return raw_calloc(0, 0, 1, len, __ta_no_share_malloc_ctx);
+	// case TEE_MALLOC_NO_SHARE:
+	// 	if (!len)
+	// 		return TEE_NULL_SIZED_NO_SHARE_VA;
+	// 	if (!__ta_no_share_malloc_ctx)
+	// 		return NULL;
+	// 	return raw_calloc(0, 0, 1, len, __ta_no_share_malloc_ctx);
 
-	case TEE_MALLOC_NO_FILL | TEE_MALLOC_NO_SHARE:
-		if (!len)
-			return TEE_NULL_SIZED_NO_SHARE_VA;
-		if (!__ta_no_share_malloc_ctx)
-			return NULL;
-		return raw_malloc(0, 0, len, __ta_no_share_malloc_ctx);
+	// case TEE_MALLOC_NO_FILL | TEE_MALLOC_NO_SHARE:
+	// 	if (!len)
+	// 		return TEE_NULL_SIZED_NO_SHARE_VA;
+	// 	if (!__ta_no_share_malloc_ctx)
+	// 		return NULL;
+	// 	return raw_malloc(0, 0, len, __ta_no_share_malloc_ctx);
 
-	case TEE_USER_MEM_HINT_NO_FILL_ZERO:
-		if (!len)
-			return TEE_NULL_SIZED_VA;
-		return malloc(len);
+	// case TEE_USER_MEM_HINT_NO_FILL_ZERO:
+	// 	if (!len)
+	// 		return TEE_NULL_SIZED_VA;
+	// 	return malloc(len);
 
-	default:
-		break;
-	}
+	// default:
+	// 	break;
+	// }
 
-	EMSG("Invalid hint %#" PRIx32, hint);
+	// EMSG("Invalid hint %#" PRIx32, hint);
 
 	return NULL;
 }
@@ -753,30 +754,31 @@ static bool addr_is_in_no_share_heap(void *p)
 
 void *TEE_Realloc(void *buffer, size_t newSize)
 {
-	bool no_share = (buffer == TEE_NULL_SIZED_NO_SHARE_VA ||
-			 addr_is_in_no_share_heap(buffer));
-	void *p = NULL;
+	// bool no_share = (buffer == TEE_NULL_SIZED_NO_SHARE_VA ||
+	// 		 addr_is_in_no_share_heap(buffer));
+	// void *p = NULL;
 
-	if (buffer != TEE_NULL_SIZED_NO_SHARE_VA && buffer != TEE_NULL_SIZED_VA)
-		p = buffer;
+	// if (buffer != TEE_NULL_SIZED_NO_SHARE_VA && buffer != TEE_NULL_SIZED_VA)
+	// 	p = buffer;
 
-	if (!newSize) {
-		TEE_Free(p);
-		if (no_share)
-			return TEE_NULL_SIZED_NO_SHARE_VA;
-		else
-			return TEE_NULL_SIZED_VA;
-	}
+	// if (!newSize) {
+	// 	TEE_Free(p);
+	// 	if (no_share)
+	// 		return TEE_NULL_SIZED_NO_SHARE_VA;
+	// 	else
+	// 		return TEE_NULL_SIZED_VA;
+	// }
 
-	if (no_share) {
-		if (!__ta_no_share_malloc_ctx)
-			return NULL;
-		return raw_malloc_flags(MAF_ZERO_INIT, p, 0, 0,
-					MALLOC_DEFAULT_ALIGNMENT, 1, newSize,
-					__ta_no_share_malloc_ctx);
-	}
+	// if (no_share) {
+	// 	if (!__ta_no_share_malloc_ctx)
+	// 		return NULL;
+	// 	return raw_malloc_flags(MAF_ZERO_INIT, p, 0, 0,
+	// 				MALLOC_DEFAULT_ALIGNMENT, 1, newSize,
+	// 				__ta_no_share_malloc_ctx);
+	// }
 
-	return malloc_flags(MAF_ZERO_INIT, p, 1, newSize);
+	// return malloc_flags(MAF_ZERO_INIT, p, 1, newSize);
+	return NULL;
 }
 
 void *__GP11_TEE_Realloc(void *buffer, uint32_t newSize)

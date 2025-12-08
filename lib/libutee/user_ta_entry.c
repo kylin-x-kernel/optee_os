@@ -56,18 +56,19 @@ static size_t _num_mod_init;
 static int _init_iterate_phdr_cb(struct dl_phdr_info *info,
 				 size_t size __unused, void *data)
 {
-	struct phdr_info *qe = NULL;
-	size_t *count = data;
+	// struct phdr_info *qe = NULL;
+	// size_t *count = data;
 
-	qe = malloc(sizeof(*qe));
-	if (!qe) {
-		EMSG("init/fini: out of memory");
-		abort();
-	}
-	qe->info = *info;
-	TAILQ_INSERT_TAIL(&__phdr_info_head, qe, link);
-	(*count)++;
-	return 0;
+	// qe = malloc(sizeof(*qe));
+	// if (!qe) {
+	// 	EMSG("init/fini: out of memory");
+	// 	abort();
+	// }
+	// qe->info = *info;
+	// TAILQ_INSERT_TAIL(&__phdr_info_head, qe, link);
+	// (*count)++;
+	// return 0;
+	return -1;
 }
 
 static void _get_fn_array(struct dl_phdr_info *info, Elf_Sword tag_a,
@@ -165,47 +166,47 @@ static unsigned int get_memtag_implementation(void)
 
 static TEE_Result init_instance(void)
 {
-	static bool internal_init_done;
-	static bool init_done;
-	TEE_Result res;
+// 	static bool internal_init_done;
+// 	static bool init_done;
+// 	TEE_Result res;
 
-	if (init_done)
-		return TEE_SUCCESS;
+// 	if (init_done)
+// 		return TEE_SUCCESS;
 
-	if (internal_init_done)
-		goto create_entrypoint;
+// 	if (internal_init_done)
+// 		goto create_entrypoint;
 
-	trace_set_level(tahead_get_trace_level());
-	__utee_gprof_init();
-	malloc_add_pool(ta_heap, ta_heap_size);
-	if (__ta_no_share_heap_size) {
-		__ta_no_share_malloc_ctx = malloc(raw_malloc_get_ctx_size());
-		if (__ta_no_share_malloc_ctx) {
-			raw_malloc_init_ctx(__ta_no_share_malloc_ctx);
-			raw_malloc_add_pool(__ta_no_share_malloc_ctx,
-					    __ta_no_share_heap,
-					    __ta_no_share_heap_size);
-		}
-	}
-	memtag_init_ops(get_memtag_implementation());
-	_TEE_MathAPI_Init();
-	__utee_tcb_init();
-	__utee_call_elf_init_fn();
-	internal_init_done = true;
+// 	trace_set_level(tahead_get_trace_level());
+// 	__utee_gprof_init();
+// 	malloc_add_pool(ta_heap, ta_heap_size);
+// 	if (__ta_no_share_heap_size) {
+// 		__ta_no_share_malloc_ctx = malloc(raw_malloc_get_ctx_size());
+// 		if (__ta_no_share_malloc_ctx) {
+// 			raw_malloc_init_ctx(__ta_no_share_malloc_ctx);
+// 			raw_malloc_add_pool(__ta_no_share_malloc_ctx,
+// 					    __ta_no_share_heap,
+// 					    __ta_no_share_heap_size);
+// 		}
+// 	}
+// 	memtag_init_ops(get_memtag_implementation());
+// 	_TEE_MathAPI_Init();
+// 	__utee_tcb_init();
+// 	__utee_call_elf_init_fn();
+// 	internal_init_done = true;
 
-create_entrypoint:
-	res = TA_CreateEntryPoint();
-	if (!res)
-		init_done = true;
+// create_entrypoint:
+// 	res = TA_CreateEntryPoint();
+// 	if (!res)
+// 		init_done = true;
 
-	return res;
+// 	return res;
 }
 
 static void uninit_instance(void)
 {
-	__utee_gprof_fini();
-	TA_DestroyEntryPoint();
-	__utee_call_elf_fini_fn();
+	// __utee_gprof_fini();
+	// TA_DestroyEntryPoint();
+	// __utee_call_elf_fini_fn();
 }
 
 static void ta_header_save_params(uint32_t param_types,
@@ -338,64 +339,67 @@ static void from_utee_params(TEE_Param params[TEE_NUM_PARAMS],
 static TEE_Result entry_open_session(unsigned long session_id,
 			struct utee_params *up)
 {
-	TEE_Result res;
-	struct ta_session *session;
-	uint32_t param_types;
-	TEE_Param params[TEE_NUM_PARAMS];
+	// TEE_Result res;
+	// struct ta_session *session;
+	// uint32_t param_types;
+	// TEE_Param params[TEE_NUM_PARAMS];
 
-	res = ta_header_add_session(session_id);
-	if (res != TEE_SUCCESS)
-		return res;
+	// res = ta_header_add_session(session_id);
+	// if (res != TEE_SUCCESS)
+	// 	return res;
 
-	session = ta_header_get_session(session_id);
-	if (!session)
-		return TEE_ERROR_BAD_STATE;
+	// session = ta_header_get_session(session_id);
+	// if (!session)
+	// 	return TEE_ERROR_BAD_STATE;
 
-	from_utee_params(params, &param_types, up);
-	ta_header_save_params(param_types, params);
+	// from_utee_params(params, &param_types, up);
+	// ta_header_save_params(param_types, params);
 
-	res = TA_OpenSessionEntryPoint(param_types, params,
-				       &session->session_ctx);
+	// res = TA_OpenSessionEntryPoint(param_types, params,
+	// 			       &session->session_ctx);
 
-	to_utee_params(up, param_types, params);
+	// to_utee_params(up, param_types, params);
 
-	if (res != TEE_SUCCESS)
-		ta_header_remove_session(session_id);
-	return res;
+	// if (res != TEE_SUCCESS)
+	// 	ta_header_remove_session(session_id);
+	// return res;
+	return TEE_ERROR_NOT_SUPPORTED;
 }
 
 static TEE_Result entry_close_session(unsigned long session_id)
 {
-	struct ta_session *session = ta_header_get_session(session_id);
+	// struct ta_session *session = ta_header_get_session(session_id);
 
-	if (!session)
-		return TEE_ERROR_BAD_STATE;
+	// if (!session)
+	// 	return TEE_ERROR_BAD_STATE;
 
-	TA_CloseSessionEntryPoint(session->session_ctx);
+	// TA_CloseSessionEntryPoint(session->session_ctx);
 
-	ta_header_remove_session(session_id);
-	return TEE_SUCCESS;
+	// ta_header_remove_session(session_id);
+	// return TEE_SUCCESS;
+	return TEE_ERROR_NOT_SUPPORTED;
 }
 
 static TEE_Result entry_invoke_command(unsigned long session_id,
 			struct utee_params *up, unsigned long cmd_id)
 {
-	TEE_Result res;
-	uint32_t param_types;
-	TEE_Param params[TEE_NUM_PARAMS];
-	struct ta_session *session = ta_header_get_session(session_id);
+	// TEE_Result res;
+	// uint32_t param_types;
+	// TEE_Param params[TEE_NUM_PARAMS];
+	// struct ta_session *session = ta_header_get_session(session_id);
 
-	if (!session)
-		return TEE_ERROR_BAD_STATE;
+	// if (!session)
+	// 	return TEE_ERROR_BAD_STATE;
 
-	from_utee_params(params, &param_types, up);
-	ta_header_save_params(param_types, params);
+	// from_utee_params(params, &param_types, up);
+	// ta_header_save_params(param_types, params);
 
-	res = TA_InvokeCommandEntryPoint(session->session_ctx, cmd_id,
-					 param_types, params);
+	// res = TA_InvokeCommandEntryPoint(session->session_ctx, cmd_id,
+	// 				 param_types, params);
 
-	to_utee_params(up, param_types, params);
-	return res;
+	// to_utee_params(up, param_types, params);
+	// return res;
+	return TEE_ERROR_NOT_SUPPORTED;
 }
 
 #if defined(CFG_TA_STATS)

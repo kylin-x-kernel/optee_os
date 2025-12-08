@@ -18,17 +18,18 @@ static size_t hcount;
 static TEE_Result invoke_system_pta(uint32_t cmd_id, uint32_t param_types,
 				    TEE_Param params[TEE_NUM_PARAMS])
 {
-	const TEE_UUID core_uuid = PTA_SYSTEM_UUID;
-	TEE_Result res = TEE_ERROR_GENERIC;
+	// const TEE_UUID core_uuid = PTA_SYSTEM_UUID;
+	// TEE_Result res = TEE_ERROR_GENERIC;
 
-	if (sess == TEE_HANDLE_NULL) {
-		res = TEE_OpenTASession(&core_uuid, TEE_TIMEOUT_INFINITE,
-					0, NULL, &sess, NULL);
-		if (res)
-			return res;
-	}
-	return TEE_InvokeTACommand(sess, TEE_TIMEOUT_INFINITE,
-				   cmd_id, param_types, params, NULL);
+	// if (sess == TEE_HANDLE_NULL) {
+	// 	res = TEE_OpenTASession(&core_uuid, TEE_TIMEOUT_INFINITE,
+	// 				0, NULL, &sess, NULL);
+	// 	if (res)
+	// 		return res;
+	// }
+	// return TEE_InvokeTACommand(sess, TEE_TIMEOUT_INFINITE,
+	// 			   cmd_id, param_types, params, NULL);
+	return TEE_ERROR_NOT_SUPPORTED;
 }
 
 struct dl_handle {
@@ -37,55 +38,57 @@ struct dl_handle {
 
 void *dlopen(const char *filename, int flags)
 {
-	TEE_Param params[TEE_NUM_PARAMS] = { };
-	struct dl_handle *h = NULL;
-	uint32_t param_types = 0;
-	TEE_Result res = TEE_ERROR_GENERIC;
-	TEE_UUID uuid = { };
+// 	TEE_Param params[TEE_NUM_PARAMS] = { };
+// 	struct dl_handle *h = NULL;
+// 	uint32_t param_types = 0;
+// 	TEE_Result res = TEE_ERROR_GENERIC;
+// 	TEE_UUID uuid = { };
 
-	h = malloc(sizeof(*h));
-	if (!h)
-		return NULL;
+// 	h = malloc(sizeof(*h));
+// 	if (!h)
+// 		return NULL;
 
-	if (filename) {
-		res = tee_uuid_from_str(&uuid, filename);
-		if (res)
-			goto err;
+// 	if (filename) {
+// 		res = tee_uuid_from_str(&uuid, filename);
+// 		if (res)
+// 			goto err;
 
-		param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_MEMREF_INPUT,
-					      TEE_PARAM_TYPE_VALUE_INPUT,
-					      TEE_PARAM_TYPE_NONE,
-					      TEE_PARAM_TYPE_NONE);
+// 		param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_MEMREF_INPUT,
+// 					      TEE_PARAM_TYPE_VALUE_INPUT,
+// 					      TEE_PARAM_TYPE_NONE,
+// 					      TEE_PARAM_TYPE_NONE);
 
-		params[0].memref.buffer = (void *)&uuid;
-		params[0].memref.size = sizeof(uuid);
-		params[1].value.a = flags;
+// 		params[0].memref.buffer = (void *)&uuid;
+// 		params[0].memref.size = sizeof(uuid);
+// 		params[1].value.a = flags;
 
-		res = invoke_system_pta(PTA_SYSTEM_DLOPEN, param_types, params);
-		if (res)
-			goto err;
+// 		res = invoke_system_pta(PTA_SYSTEM_DLOPEN, param_types, params);
+// 		if (res)
+// 			goto err;
 
-		__utee_tcb_init();
-		__utee_call_elf_init_fn();
-	}
+// 		__utee_tcb_init();
+// 		__utee_call_elf_init_fn();
+// 	}
 
-	hcount++;
-	h->uuid = uuid;
-	return (void *)h;
-err:
-	free(h);
-	return NULL;
+// 	hcount++;
+// 	h->uuid = uuid;
+// 	return (void *)h;
+// err:
+// 	free(h);
+// 	return NULL;
+	return NULL;	
 }
 
 int dlclose(void *handle)
 {
-	free(handle);
-	hcount--;
-	if (!hcount && sess != TEE_HANDLE_NULL) {
-		TEE_CloseTASession(sess);
-		sess = TEE_HANDLE_NULL;
-	}
-	return 0;
+	// free(handle);
+	// hcount--;
+	// if (!hcount && sess != TEE_HANDLE_NULL) {
+	// 	TEE_CloseTASession(sess);
+	// 	sess = TEE_HANDLE_NULL;
+	// }
+	// return 0;
+	return -1;
 }
 
 void *dlsym(void *handle, const char *symbol)

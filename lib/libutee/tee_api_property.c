@@ -3,12 +3,12 @@
  * Copyright (c) 2014, STMicroelectronics International N.V.
  * Copyright (c) 2017-2020, Linaro Limited
  */
-#include <base64.h>
-#include <printk.h>
+#include <kylin_base64.h>
+#include <kylin_printk.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <string_ext.h>
+#include <kylin_string_ext.h>
 #include <tee_api.h>
 #include <tee_api_defines.h>
 #include <tee_api_types.h>
